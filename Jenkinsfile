@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         HARBOR_URL     = '192.168.100.58'
-        HARBOR_PROJECT = 'demo-app'        // Sesuaikan dengan nama project di Harbor kamu
+        HARBOR_PROJECT = 'devops-apps'        // Sesuaikan dengan nama project di Harbor kamu
         IMAGE_NAME     = 'my-app'
         IMAGE_TAG      = "${BUILD_NUMBER}"
     }
