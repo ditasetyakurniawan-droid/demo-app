@@ -18,17 +18,20 @@ pipeline {
             }
         }
 
-        // 🟢 STAGE BARU 1: Analisis Kualitas Kode via SonarQube
         stage('SonarQube Analysis') {
             steps {
-                // 'SonarQube' adalah nama SonarQube Server yang di-register di Manage Jenkins -> System
-                withSonarQubeEnv('SonarQube') { 
-                    sh '''
-                      sonar-scanner \
-                        -Dsonar.projectKey=demo-app \
-                        -Dsonar.projectName=demo-app \
-                        -Dsonar.sources=.
-                    '''
+                script {
+                    // Mengambil tool sonar-scanner yang sudah didefinisikan di Global Tool Configuration
+                    def scannerHome = tool 'sonar-scanner'
+                    
+                    withSonarQubeEnv('SonarQube') { 
+                        sh """
+                          ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=demo-app \
+                            -Dsonar.projectName=demo-app \
+                            -Dsonar.sources=.
+                        """
+                    }
                 }
             }
         }
