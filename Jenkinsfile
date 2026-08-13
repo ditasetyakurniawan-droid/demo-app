@@ -41,6 +41,8 @@ pipeline {
                 script {
                     echo "Building Docker Image..."
                     sh "docker build -t ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG} ."
+                    // 🟢 TAMBAHKAN DOKER TAG LATEST DI SINI:
+                    sh "docker tag ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG} ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:latest"
                 }
             }
         }
@@ -49,7 +51,6 @@ pipeline {
             steps {
                 script {
                     echo "Pushing Image to Harbor..."
-                    // Menggunakan 'harbor-cred' sesuai ID credential Harbor kamu
                     withCredentials([usernamePassword(credentialsId: 'harbor-cred', usernameVariable: 'HARBOR_USER', passwordVariable: 'HARBOR_PASS')]) {
                         sh 'echo "$HARBOR_PASS" | docker login ' + HARBOR_URL + ' -u "$HARBOR_USER" --password-stdin'
                         sh "docker push ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG}"
