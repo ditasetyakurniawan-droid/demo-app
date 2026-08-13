@@ -61,13 +61,13 @@ pipeline {
             }
         }
 
-        // 🟢 STAGE BARU 2: Update Tag Image di Repo GitOps Manifest agar ArgoCD Auto-Sync
+        // 🟢 Stage Update Tag Image di Repo GitOps Manifest
         stage('Update GitOps Manifest') {
             steps {
                 script {
                     echo "Updating Image Tag in GitOps Repository..."
-                    // Menggunakan 'github-cred' (Credential GitHub Token yang kamu buat di Jenkins)
-                    withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
+                    // 🟢 Gunakan 'string' untuk credential jenis 'Secret text'
+                    withCredentials([string(credentialsId: 'github-token', variable: 'GIT_TOKEN')]) {
                         sh """
                             git config user.name "Jenkins CI"
                             git config user.email "jenkins@homelab.local"
@@ -75,10 +75,10 @@ pipeline {
                             # Ubah tag image di file deployment.yaml
                             sed -i 's|image: ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:.*|image: ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG}|g' deployment.yaml
                             
-                            # Commit dan Push ke Repo GitOps
+                            # Commit dan Push ke Repo GitOps menggunakan Token
                             git add deployment.yaml
                             git commit -m "chore: update image tag to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-                            git push https://${GIT_USER}:${GIT_PASS}@${GITOPS_REPO} HEAD:main
+                            git push https://${GIT_TOKEN}@${GITOPS_REPO} HEAD:main
                         """
                     }
                 }
