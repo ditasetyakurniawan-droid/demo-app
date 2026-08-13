@@ -7,7 +7,7 @@ pipeline {
         IMAGE_NAME     = 'my-app'
         IMAGE_TAG      = "${BUILD_NUMBER}"
         
-        // URL Repo GitOps Manifest Kamu (Ganti 'username-kamu' dan 'demo-app-gitops' sesuai repo gitops kamu)
+        // URL Repo GitOps Manifest Kamu
         GITOPS_REPO    = 'github.com/ditasetyakurniawan-droid/demo-app-gitops.git' 
     }
 
@@ -21,7 +21,6 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 script {
-                    // Mengambil tool sonar-scanner yang sudah didefinisikan di Global Tool Configuration
                     def scannerHome = tool 'sonar-scanner'
                     
                     withSonarQubeEnv('SonarQube') { 
@@ -41,7 +40,6 @@ pipeline {
                 script {
                     echo "Building Docker Image..."
                     sh "docker build -t ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG} ."
-                    // 🟢 TAMBAHKAN DOKER TAG LATEST DI SINI:
                     sh "docker tag ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG} ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:latest"
                 }
             }
@@ -61,24 +59,33 @@ pipeline {
             }
         }
 
-        // 🟢 Stage Update Tag Image di Repo GitOps Manifest
+        // 🟢 Stage Update Tag Image di Repo GitOps Manifest (Sudah Diperbaiki)
         stage('Update GitOps Manifest') {
             steps {
                 script {
                     echo "Updating Image Tag in GitOps Repository..."
-                    // 🟢 Gunakan 'string' untuk credential jenis 'Secret text'
                     withCredentials([string(credentialsId: 'github-token', variable: 'GIT_TOKEN')]) {
                         sh """
+                            # 1. Hapus folder gitops bekas build sebelumnya jika ada
+                            rm -rf gitops-repo
+                            
+                            # 2. Clone repository GitOps Manifest
+                            git clone https://${GIT_TOKEN}@${GITOPS_REPO} gitops-repo
+                            
+                            # 3. Masuk ke folder gitops-repo
+                            cd gitops-repo
+                            
+                            # 4. Set identity git
                             git config user.name "Jenkins CI"
                             git config user.email "jenkins@homelab.local"
                             
-                            # Ubah tag image di file deployment.yaml
+                            # 5. Ubah tag image di file deployment.yaml
                             sed -i 's|image: ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:.*|image: ${HARBOR_URL}/${HARBOR_PROJECT}/${IMAGE_NAME}:${IMAGE_TAG}|g' deployment.yaml
                             
-                            # Commit dan Push ke Repo GitOps menggunakan Token
+                            # 6. Commit dan Push perubahan
                             git add deployment.yaml
                             git commit -m "chore: update image tag to ${IMAGE_TAG} [skip ci]" || echo "No changes to commit"
-                            git push https://${GIT_TOKEN}@${GITOPS_REPO} HEAD:main
+                            git push origin main
                         """
                     }
                 }
