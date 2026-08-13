@@ -67,7 +67,7 @@ pipeline {
                 script {
                     echo "Updating Image Tag in GitOps Repository..."
                     // Menggunakan 'github-cred' (Credential GitHub Token yang kamu buat di Jenkins)
-                    withCredentials([usernamePassword(credentialsId: 'github-cred', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
+                    withCredentials([usernamePassword(credentialsId: 'github-token', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS')]) {
                         sh """
                             git config user.name "Jenkins CI"
                             git config user.email "jenkins@homelab.local"
