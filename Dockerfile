@@ -1,3 +1,16 @@
+# Dockerfile to build Go app
+
+# stage 1: build
+FROM golang:1.22 AS builder
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /bin/app ./cmd/main.go
+
+# stage 2: run
 FROM alpine:latest
-RUN apk add --no-cache curl
-CMD ["sh", "-c", "while true; do echo -e 'HTTP/1.1 200 OK\n\nHello World dari Jenkins, Harbor, dan Argo CD!' | nc -l -p 80; done"]
+WORKDIR /app
+COPY --from=builder /bin/app /usr/local/bin/app
+EXPOSE 8080
+CMD ["/usr/local/bin/app"]
