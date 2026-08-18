@@ -1,16 +1,17 @@
-# Dockerfile to build Go app
+# Dockerfile for backend (multi‑stage)
 
-# stage 1: build
+# Build stage
 FROM golang:1.22 AS builder
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -o /bin/app ./cmd/main.go
+RUN CGO_ENABLED=0 go build -o /usr/local/bin/app ./cmd/main.go
 
-# stage 2: run
+# Runtime stage
 FROM alpine:latest
 WORKDIR /app
-COPY --from=builder /bin/app /usr/local/bin/app
+COPY --from=builder /usr/local/bin/app .
+COPY --from=builder /app/.env.example . 
 EXPOSE 8080
-CMD ["/usr/local/bin/app"]
+CMD ["/app/app"]
